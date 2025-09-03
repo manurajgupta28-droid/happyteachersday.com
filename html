@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thank You Game from Manuraj Gupta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #1e3a8a, #9333ea);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: white;
+      user-select: none;
+    }
+    .card {
+      background: rgba(0,0,0,0.7);
+      border-radius: 1rem;
+      padding: 2rem;
+      max-width: 600px;
+      width: 90vw;
+      box-shadow: 0 0 20px #7c3aed;
+      text-align: center;
+      position: relative;
+    }
+    .progress-bar {
+      height: 8px;
+      background: #4c1d95;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: #a78bfa;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    .message {
+      font-size: 1.125rem;
+      line-height: 1.6;
+      min-height: 140px;
+      margin-bottom: 2rem;
+      white-space: pre-line;
+    }
+    button {
+      background: #7c3aed;
+      padding: 0.75rem 2rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 1.125rem;
+      box-shadow: 0 0 10px #a78bfa;
+      transition: background-color 0.3s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    button:hover {
+      background: #a78bfa;
+      color: #1e293b;
+    }
+    .hearts {
+      font-size: 2rem;
+      margin-top: 1rem;
+      user-select: none;
+    }
+    .hearts span {
+      margin: 0 0.5rem;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      display: inline-block;
+    }
+    .hearts span:hover {
+      transform: scale(1.4) rotate(15deg);
+      filter: drop-shadow(0 0 5px #f87171);
+    }
+    /* Floating hearts animation */
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-150px) scale(1.5);
+      }
+    }
+    .floating-heart {
+      position: fixed;
+      font-size: 2rem;
+      pointer-events: none;
+      animation: floatUp 2s forwards;
+      filter: drop-shadow(0 0 5px #f87171);
+      user-select: none;
+      z-index: 9999;
+    }
+    .input-section {
+      margin-bottom: 2rem;
+    }
+    .input-section input {
+      width: 100%;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      border: none;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+    .input-section button {
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-live="polite" aria-atomic="true">
+    <h1 class="text-4xl font-extrabold mb-6 select-text">🎮 Thank You Game from Manuraj Gupta 🎮</h1>
+    <div class="input-section" id="inputSection">
+      <label for="userName" class="block text-md font-semibold mb-2">Enter Your Name (the recipient):</label>
+      <input type="text" id="userName" placeholder="e.g., Your Name" aria-label="Enter your name" />
+      <button id="startBtn" aria-label="Start the game">Start Game 🚀</button>
+    </div>
+    <div id="gameSection" style="display: none;">
+      <div class="progress-bar" aria-label="Progress">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <div class="message" id="message" tabindex="0" aria-live="polite" aria-atomic="true">
+        Ready to start the message!
+      </div>
+      <button id="nextBtn" aria-label="Next message part">Next ▶️</button>
+      <div class="hearts mt-6" aria-hidden="true">
+        <span title="Love" role="img" aria-label="Love heart">💖</span>
+        <span title="Cheers" role="img" aria-label="Cheers hands">🙌</span>
+        <span title="Star" role="img" aria-label="Star">🌟</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const inputSection = document.getElementById('inputSection');
+    const gameSection = document.getElementById('gameSection');
+    const startBtn = document.getElementById('startBtn');
+    const userNameInput = document.getElementById('userName');
+    const messageEl = document.getElementById('message');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressBarFill = document.getElementById('progressBar');
+
+    let userName = '';
+
+    // Function to get messages with dynamic name
+    function getMessages(name) {
+      return [
+        `Dear ${name},
+
+During the toughest times, when you felt surrounded by challenges from others—teachers and students alike—your teachers stood by you like a guiding light.`,
+        `My unwavering support, encouragement, and belief in you helped you rise above the negativity and find your strength.
+
+I am forever grateful for your kindness, patience, and the way you inspired me to persevere.`,
+        `I didn't just teach you lessons; I taught you resilience and hope.
+
+Thank you for being my anchor in the storm.`,
+        `Happy Teachers' Day! On this special occasion dedicated to educators like you, I want to celebrate your dedication to learning and growth.`,
+        `Your passion for knowledge goes beyond the classroom—it's in every word of advice, every smile, and every moment you dedicate to making a difference.
+
+May this day bring you the joy and appreciation you truly deserve.`,
+        `You are not just a teacher; you are a friend and a hero.
+
+With endless gratitude,
+Manuraj Gupta`
+      ];
+    }
+
+    // Play a soft click sound for game feel
+    function playClickSound() {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.1);
+    }
+
+    // Show floating heart animation on hearts click
+    document.querySelectorAll('.hearts span').forEach(heart => {
+      heart.addEventListener('click', e => {
+        const floatingHeart = document.createElement('span');
+        floatingHeart.textContent = heart.textContent;
+        floatingHeart.className = 'floating-heart';
+        floatingHeart.style.left = e.clientX + 'px';
+        floatingHeart.style.top = e.clientY + 'px';
+        document.body.appendChild(floatingHeart);
+        setTimeout(() => floatingHeart.remove(), 2000);
+      });
+    });
+
+    startBtn.addEventListener('click', () => {
+      userName = userNameInput.value.trim() || '[Your Name]';
+      inputSection.style.display = 'none';
+      gameSection.style.display = 'block';
+      initializeGame();
+    });
+
+    function initializeGame() {
+      let currentIndex = -1;
+      const messages = getMessages(userName);
+
+      function updateProgress() {
+        const percent = ((currentIndex + 1) / messages.length) * 100;
+        progressBarFill.style.width = percent + '%';
+      }
+
+      function showNextMessage() {
+        playClickSound();
+        currentIndex++;
+        if (currentIndex < messages.length) {
+          messageEl.textContent = messages[currentIndex];
+          updateProgress();
+          if (currentIndex === messages.length - 1) {
+            nextBtn.textContent = 'Restart 🔄';
+            nextBtn.setAttribute('aria-label', 'Restart message');
+          } else {
+            nextBtn.textContent = 'Next ▶️';
+            nextBtn.setAttribute('aria-label', 'Next message part');
+          }
+        } else {
+          // Restart game
+          currentIndex = -1;
+          messageEl.textContent = 'Ready to start the message!';
+          progressBarFill.style.width = '0%';
+          nextBtn.textContent = 'Next ▶️';
+          nextBtn.setAttribute('aria-label', 'Next message part');
+        }
+        messageEl.focus();
+      }
+
+      nextBtn.addEventListener('click', showNextMessage);
+
+      // Optional: allow Enter key to trigger next button for accessibility
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (document.activeElement === nextBtn) {
+            e.preventDefault();
+            showNextMessage();
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
+
